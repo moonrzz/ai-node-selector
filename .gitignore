@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.spec
+build/
+dist/
+*.exe
+*.log
+profile_config.json
+settings.json
+history.json
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

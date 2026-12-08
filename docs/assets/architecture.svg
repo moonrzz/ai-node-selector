@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" fill="none">
+  <defs>
+    <linearGradient id="archBg" x1="0" y1="0" x2="1200" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070C17"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#818CF8"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="540" rx="18" fill="url(#archBg)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="538.5" rx="17.5" stroke="#22304A" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="44" y="46" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="22" font-weight="700">System Architecture &amp; Dual-Stage Probe Pipeline</text>
+  <text x="44" y="70" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="13.5">Zero-interference background telemetry on an isolated loopback Mihomo core with sticky failover</text>
+
+  <!-- Column 1: Client Applications -->
+  <g transform="translate(44, 108)">
+    <rect x="0" y="0" width="248" height="122" rx="14" fill="#0F172A" stroke="#2563EB" stroke-opacity="0.7" stroke-width="1.4"/>
+    <text x="20" y="32" fill="#38BDF8" font-family="Consolas, monospace" font-size="12" font-weight="700">AI CLIENT 01</text>
+    <text x="20" y="58" fill="#F1F5F9" font-family="Segoe UI, sans-serif" font-size="17" font-weight="700">Antigravity &amp; Gemini</text>
+    <text x="20" y="82" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12.5">language_server.exe</text>
+    <text x="20" y="102" fill="#7DD3FC" font-family="Consolas, monospace" font-size="11.5">google.com · googleapis.com</text>
+
+    <rect x="0" y="148" width="248" height="122" rx="14" fill="#0F172A" stroke="#10B981" stroke-opacity="0.7" stroke-width="1.4"/>
+    <text x="20" y="180" fill="#34D399" font-family="Consolas, monospace" font-size="12" font-weight="700">AI CLIENT 02</text>
+    <text x="20" y="206" fill="#F1F5F9" font-family="Segoe UI, sans-serif" font-size="17" font-weight="700">Codex &amp; ChatGPT</text>
+    <text x="20" y="230" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12.5">Desktop · CLI · Web App</text>
+    <text x="20" y="250" fill="#6EE7B7" font-family="Consolas, monospace" font-size="11.5">chatgpt.com · openai.com</text>
+  </g>
+
+  <!-- Non-TUN Guard Bar bottom left -->
+  <g transform="translate(44, 404)">
+    <rect x="0" y="0" width="248" height="96" rx="14" fill="#13192D" stroke="#818CF8" stroke-opacity="0.75" stroke-width="1.4"/>
+    <text x="18" y="28" fill="#A5B4FC" font-family="Consolas, monospace" font-size="11.5" font-weight="700">DUAL-LAYER NON-TUN GUARD</text>
+    <text x="18" y="51" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">L1: HKCU Proxy Env Sync</text>
+    <text x="18" y="73" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">L2: Resilient app.asar Patch</text>
+  </g>
+
+  <!-- Column 2: Clash Verge Rev -->
+  <g transform="translate(362, 108)">
+    <rect x="0" y="0" width="258" height="270" rx="14" fill="#0E172B" stroke="#334155" stroke-width="1.5"/>
+    <text x="20" y="30" fill="#CBD5E1" font-family="Consolas, monospace" font-size="12" font-weight="700">CLASH VERGE REV (RULE MODE)</text>
+    <text x="20" y="54" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12.5">profile-extension.js</text>
+
+    <rect x="18" y="74" width="222" height="72" rx="10" fill="#0B1222" stroke="#1E40AF" stroke-width="1.2"/>
+    <text x="32" y="99" fill="#38BDF8" font-family="Segoe UI, sans-serif" font-size="14.5" font-weight="700">Google 稳定优选</text>
+    <text x="32" y="123" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">PASS + Overseas Pool</text>
+
+    <rect x="18" y="162" width="222" height="72" rx="10" fill="#0B1222" stroke="#047857" stroke-width="1.2"/>
+    <text x="32" y="187" fill="#34D399" font-family="Segoe UI, sans-serif" font-size="14.5" font-weight="700">ChatGPT 稳定优选</text>
+    <text x="32" y="211" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">PASS + Overseas Pool</text>
+
+    <text x="20" y="255" fill="#64748B" font-family="Consolas, monospace" font-size="11">Named Pipe Control Plane</text>
+  </g>
+
+  <!-- Column 3: Isolated ProbeCore -->
+  <g transform="translate(690, 108)">
+    <rect x="0" y="0" width="246" height="270" rx="14" fill="#0E172B" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.4"/>
+    <text x="18" y="30" fill="#38BDF8" font-family="Consolas, monospace" font-size="12" font-weight="700">ISOLATED PROBE CORE</text>
+    <text x="18" y="52" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">verge-mihomo · JobObject Bound</text>
+
+    <rect x="16" y="70" width="214" height="58" rx="9" fill="#0B1325" stroke="#1E293B"/>
+    <text x="28" y="94" fill="#F1F5F9" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700">Stage 1 · Parallel Delay</text>
+    <text x="28" y="114" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">tcp-concurrent: true</text>
+
+    <rect x="16" y="140" width="214" height="72" rx="9" fill="#0B1325" stroke="#1E293B"/>
+    <text x="28" y="164" fill="#F1F5F9" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700">Stage 2 · Real Payload</text>
+    <text x="28" y="184" fill="#7DD3FC" font-family="Consolas, monospace" font-size="11">16KB POST (Antigravity)</text>
+    <text x="28" y="201" fill="#6EE7B7" font-family="Consolas, monospace" font-size="11">WSS Upgrade (Codex)</text>
+
+    <rect x="16" y="224" width="214" height="32" rx="8" fill="#131C33" stroke="#312E81"/>
+    <text x="123" y="244.5" text-anchor="middle" fill="#C7D2FE" font-family="Consolas, monospace" font-size="11">/cdn-cgi/trace Geo Audit</text>
+  </g>
+
+  <!-- Column 4: Decision & Telemetry -->
+  <g transform="translate(972, 108)">
+    <rect x="0" y="0" width="184" height="270" rx="14" fill="#111A30" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1.4"/>
+    <text x="16" y="30" fill="#FBBF24" font-family="Consolas, monospace" font-size="12" font-weight="700">DECISION ENGINE</text>
+
+    <rect x="14" y="48" width="156" height="62" rx="9" fill="#0B1222" stroke="#1E293B"/>
+    <text x="24" y="72" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Sticky Tier Lock</text>
+    <text x="24" y="94" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11.5">TW → US Static → Backup</text>
+
+    <rect x="14" y="122" width="156" height="62" rx="9" fill="#0B1222" stroke="#1E293B"/>
+    <text x="24" y="146" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Pin &amp; Cooldown</text>
+    <text x="24" y="168" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11.5">10 min hysteresis guard</text>
+
+    <rect x="14" y="196" width="156" height="60" rx="9" fill="#0B1222" stroke="#1E293B"/>
+    <text x="24" y="220" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Alerts &amp; Audit</text>
+    <text x="24" y="242" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11.5">Toast + CSV history.json</text>
+  </g>
+
+  <!-- Agent Deploy Strip bottom right -->
+  <g transform="translate(362, 404)">
+    <rect x="0" y="0" width="794" height="96" rx="14" fill="#0D1629" stroke="#22304A" stroke-width="1.3"/>
+    <text x="22" y="30" fill="#38BDF8" font-family="Consolas, monospace" font-size="12" font-weight="700">SUBSCRIPTION-AGNOSTIC AGENT DEPLOYMENT FLOW</text>
+    <text x="22" y="56" fill="#E2E8F0" font-family="Consolas, monospace" font-size="13">1. inspect-clash.py  →  2. adapt profile_config.json  →  3. clash/profile-extension.js  →  4. setup.ps1 -Auto  →  5. verify_routing.py</text>
+    <text x="22" y="80" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12.5">Automatically discovers your subscription naming style (residential vs. ordinary overseas) and blocks CN/HK/MO/RU egress risk.</text>
+  </g>
+
+  <!-- Arrows -->
+  <line x1="292" y1="168" x2="356" y2="168" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="292" y1="316" x2="356" y2="316" stroke="#34D399" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+  <line x1="620" y1="242" x2="684" y2="242" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="936" y1="242" x2="966" y2="242" stroke="#34D399" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+  <path d="M 168 404 L 168 388 L 1064 388 L 1064 382" stroke="#818CF8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowIndigo)"/>
+</svg>

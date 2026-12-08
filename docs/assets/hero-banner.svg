@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="52%" stop-color="#0D1426"/>
+      <stop offset="100%" stop-color="#111C35"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 90) rotate(25) scale(460 220)">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 220) rotate(-15) scale(420 230)">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowEmerald" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(650 300) scale(360 150)">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentLine" x1="80" y1="0" x2="540" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="720" y1="40" x2="1130" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131D36" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0B1222" stop-opacity="0.92"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.7" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <!-- Base & Grid -->
+  <rect width="1200" height="340" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#grid)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#glowCyan)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#glowIndigo)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#glowEmerald)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="338.5" rx="19.5" stroke="#24324D" stroke-width="1.5"/>
+
+  <!-- Left Content -->
+  <g transform="translate(64, 56)">
+    <!-- Top Kicker Pill -->
+    <rect x="0" y="0" width="318" height="28" rx="14" fill="#0F1C36" stroke="#2B3E63" stroke-width="1"/>
+    <circle cx="16" cy="14" r="4.5" fill="#34D399"/>
+    <text x="29" y="18.5" fill="#93C5FD" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="600" letter-spacing="0.4">ANTI-RISK-CONTROL · CLASH VERGE REV</text>
+
+    <!-- Title -->
+    <text x="0" y="84" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.8">AI Node Selector</text>
+    <rect x="0" y="99" width="230" height="3.5" rx="2" fill="url(#accentLine)"/>
+
+    <!-- Subtitle -->
+    <text x="0" y="138" fill="#CBD5E1" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="17.5" font-weight="400">
+      Independent Real-Payload Egress Routing for
+      <tspan fill="#38BDF8" font-weight="600">Gemini / Antigravity</tspan>
+      <tspan fill="#94A3B8"> &amp; </tspan>
+      <tspan fill="#34D399" font-weight="600">ChatGPT / Codex</tspan>
+    </text>
+    <text x="0" y="166" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="14.5">
+      Isolated Mihomo probing · Egress geo verification · Tiered sticky failover · Autonomous AI Agent deployment
+    </text>
+
+    <!-- Feature Pills -->
+    <g transform="translate(0, 196)">
+      <rect x="0" y="0" width="142" height="32" rx="9" fill="#0F1A30" stroke="#1E3A5F" stroke-width="1"/>
+      <circle cx="16" cy="16" r="4" fill="#38BDF8"/>
+      <text x="28" y="20.5" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">16KB Real Payload</text>
+
+      <rect x="154" y="0" width="136" height="32" rx="9" fill="#0F1A30" stroke="#1E3A5F" stroke-width="1"/>
+      <circle cx="170" cy="16" r="4" fill="#818CF8"/>
+      <text x="182" y="20.5" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Zero TUN Needed</text>
+
+      <rect x="302" y="0" width="144" height="32" rx="9" fill="#0F1A30" stroke="#1E3A5F" stroke-width="1"/>
+      <circle cx="318" cy="16" r="4" fill="#34D399"/>
+      <text x="330" y="20.5" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Sticky Failover</text>
+
+      <rect x="458" y="0" width="138" height="32" rx="9" fill="#0F1A30" stroke="#1E3A5F" stroke-width="1"/>
+      <circle cx="474" cy="16" r="4" fill="#FBBF24"/>
+      <text x="486" y="20.5" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Agent Auto-Deploy</text>
+    </g>
+  </g>
+
+  <!-- Right Graphic Card: Live Routing Topology Preview -->
+  <g transform="translate(744, 38)">
+    <rect x="0" y="0" width="396" height="264" rx="16" fill="url(#cardBg)" stroke="#29395A" stroke-width="1.2"/>
+    <circle cx="22" cy="22" r="5" fill="#FB7185"/>
+    <circle cx="38" cy="22" r="5" fill="#FBBF24"/>
+    <circle cx="54" cy="22" r="5" fill="#34D399"/>
+    <text x="74" y="26.5" fill="#94A3B8" font-family="Consolas, monospace" font-size="12">isolated-probe-core · rule-mode</text>
+    <line x1="0" y1="42" x2="396" y2="42" stroke="#1F2D49" stroke-width="1"/>
+
+    <!-- Gemini Channel Row -->
+    <rect x="18" y="58" width="360" height="62" rx="11" fill="#0B1325" stroke="#1E3A5F" stroke-width="1"/>
+    <rect x="30" y="72" width="8" height="34" rx="4" fill="#38BDF8"/>
+    <text x="48" y="84" fill="#F1F5F9" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700">Google 稳定优选  ·  Antigravity</text>
+    <text x="48" y="106" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">TW-HiNet-Residential-01  →  POST 16KB</text>
+    <rect x="292" y="74" width="74" height="26" rx="7" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
+    <text x="329" y="91.5" text-anchor="middle" fill="#6EE7B7" font-family="Consolas, monospace" font-size="11.5" font-weight="700">100% TW</text>
+
+    <!-- ChatGPT Channel Row -->
+    <rect x="18" y="132" width="360" height="62" rx="11" fill="#0B1325" stroke="#1E3A5F" stroke-width="1"/>
+    <rect x="30" y="146" width="8" height="34" rx="4" fill="#34D399"/>
+    <text x="48" y="158" fill="#F1F5F9" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700">ChatGPT 稳定优选  ·  Codex</text>
+    <text x="48" y="180" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">US-ATT-Static-ISP-01   →  WSS + Trace</text>
+    <rect x="292" y="148" width="74" height="26" rx="7" fill="#0F2942" stroke="#38BDF8" stroke-width="1"/>
+    <text x="329" y="165.5" text-anchor="middle" fill="#7DD3FC" font-family="Consolas, monospace" font-size="11.5" font-weight="700">100% US</text>
+
+    <!-- Footer Status Bar -->
+    <rect x="18" y="208" width="360" height="38" rx="9" fill="#09101E" stroke="#1E293B" stroke-width="1"/>
+    <circle cx="35" cy="227" r="4" fill="#34D399"/>
+    <text x="48" y="231.5" fill="#A7F3D0" font-family="Consolas, monospace" font-size="11.5">tcp-concurrent: true · Sticky Anti-Risk Guard</text>
+  </g>
+</svg>
