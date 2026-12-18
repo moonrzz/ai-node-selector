@@ -79,8 +79,8 @@ if (-not $NoWatcher) {
     $watchAction = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$watcherVbs`""
     Register-ScheduledTask -TaskName 'Antigravity System Proxy Watcher' -Action $watchAction -Trigger $trigger `
         -Settings $settings -Force | Out-Null
-    # Start watcher immediately so auto-healing is active right now
-    Start-Process -FilePath 'wscript.exe' -ArgumentList "`"$watcherVbs`"" -WindowStyle Hidden
+    # Start watcher via Task Scheduler so it persists outside caller job objects
+    Start-ScheduledTask -TaskName 'Antigravity System Proxy Watcher'
     Start-Sleep -Seconds 2
 }
 

@@ -1,7 +1,9 @@
 """Unit & regression tests for subscription-agnostic engine logic."""
 
+import http.client
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -67,6 +69,17 @@ def test_region_and_line_tags():
     assert engine.node_line_tag("US-LA-01", "vless") == "VLESS"
 
 
+def test_per_service_default_region_locks_and_loopback_regex():
+    assert engine.default_region_lock("gemini") == "TW_US"
+    assert engine.default_region_lock("chatgpt") == "US_TW"
+
+    assert engine._LOOPBACK_URL_RE.match("http://127.0.0.1:7897")
+    assert engine._LOOPBACK_URL_RE.match("https://localhost:7890/")
+    assert engine._LOOPBACK_URL_RE.match("http://[::1]:7897")
+    assert not engine._LOOPBACK_URL_RE.match("http://198.51.100.10:8080")
+    assert not engine._LOOPBACK_URL_RE.match("http://proxy.corp.invalid:3128")
+
+
 def test_tiered_failover_and_safe_recovery():
     tw1 = "TW-Home-01 🇹🇼"
     tw2 = "TW-Home-02 🇹🇼"
@@ -116,6 +129,78 @@ def test_tiered_failover_and_safe_recovery():
     assert chosen == tw1 and kind == "recover", (chosen, kind)
 
 
+def test_brownout_failover_with_intermittent_drops():
+    us_st = "US-Static-ISP-01 🇺🇸"
+    us_bk = "US-Backup-02 🇺🇸"
+    tw1 = "TW-Home-01 🇹🇼"
+    names = [us_st, us_bk, tw1]
+
+    rank = engine.Ranking()
+    # Seed 2 healthy checks on backup & TW, and 2/3 (66.7%) on active us_st -> 1 blip stays!
+    for _ in range(2):
+        rank.commit({us_st: 400, us_bk: 450, tw1: 550})
+    rank.commit({us_st: None})
+    rank.active_failures = 1
+    chosen, _, kind = rank.choose_with_reason(names, us_st, False, 100.0, "failover", None, "US_TW")
+    assert chosen == us_st and kind == "", (chosen, kind)
+
+    # Lucky pass resets active_failures to 0, followed by 1 more drop -> 2/4 = 50% (< 65%) triggers brownout failover!
+    rank.active_failures = 0
+    rank.samples[us_st].append(420)
+    rank.active_failures = 1
+    rank.samples[us_st].append(None)
+    chosen, reason, kind = rank.choose_with_reason(names, us_st, False, 130.0, "failover", None, "US_TW")
+    assert chosen == us_bk and kind == "failover" and "丢包不稳定" in reason, (chosen, reason, kind)
+
+
+def test_strict_payload_delay_requires_all_attempts():
+    class FakeApi:
+        probe_port = 12345
+        probe_lock = engine.threading.Lock()
+
+        def select(self, node, group):
+            pass
+
+    class FakeResp:
+        def __init__(self, status):
+            self.status = status
+
+        def read(self, _n):
+            return b""
+
+    def run_with_statuses(statuses):
+        idx = {"n": 0}
+        lock = engine.threading.Lock()
+
+        class FakeConn:
+            def __init__(self, *_a, **_kw):
+                with lock:
+                    i = idx["n"]
+                    idx["n"] += 1
+                self._status = statuses[i]
+
+            def set_tunnel(self, *_a):
+                pass
+
+            def request(self, *_a, **_kw):
+                if self._status == "EXC":
+                    raise TimeoutError("handshake timed out")
+
+            def getresponse(self):
+                return FakeResp(self._status)
+
+            def close(self):
+                pass
+
+        with patch.object(http.client, "HTTPSConnection", FakeConn):
+            return engine.payload_delay(FakeApi(), "node-a", "codex_ws")
+
+    # 3 attempts for codex_ws: 1 failure -> None; all 3 pass -> positive int ms
+    assert run_with_statuses([405, "EXC", 405]) is None
+    res = run_with_statuses([405, 426, 405])
+    assert isinstance(res, int) and res >= 1, res
+
+
 def test_probe_config_has_tcp_concurrent_and_no_dns():
     cfg = {
         "dns": {"enable": True, "enhanced-mode": "fake-ip"},
@@ -133,6 +218,9 @@ def test_probe_config_has_tcp_concurrent_and_no_dns():
 if __name__ == "__main__":
     test_subscription_agnostic_candidate_selection()
     test_region_and_line_tags()
+    test_per_service_default_region_locks_and_loopback_regex()
     test_tiered_failover_and_safe_recovery()
+    test_brownout_failover_with_intermittent_drops()
+    test_strict_payload_delay_requires_all_attempts()
     test_probe_config_has_tcp_concurrent_and_no_dns()
     print("ALL_REPO_UNIT_TESTS_PASSED")

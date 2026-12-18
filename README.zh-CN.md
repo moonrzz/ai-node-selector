@@ -65,7 +65,7 @@
 | 传统测速 / 自动切组的痛点 | **AI 节点优选** 的解决方案 |
 | :--- | :--- |
 | 延迟波动 20ms 就频繁跳 IP，极易触发 OpenAI / Google 风控 | **防风控粘性策略**：默认 `failover` 模式下健康节点永不乱跳；跨区回切强制 **10 分钟冷却防抖**，支持一键「固定（Pin）」 |
-| 只测小包 204，无法发现大请求体 TLS EOF 断开或 Cloudflare 403 WAF | **两阶段实流探测**：阶段 1 通过隔离 Mihomo 内核（开启 `tcp-concurrent: true`）初筛；阶段 2 发送 **16 KB POST 实流**（Antigravity）与 **WebSocket Upgrade**（Codex） |
+| 只测小包 204，无法发现大请求体 TLS EOF 断开或 Cloudflare 403 WAF | **两阶段实流探测**：阶段 1 通过隔离 Mihomo 内核（开启 `tcp-concurrent: true`）初筛；阶段 2 发送 **16 KB POST 实流**（Antigravity）与 **并发 3 路 WebSocket Upgrade 严苛校验**（Codex，丢包丢弃率高即自动转移） |
 | 中转标注地区与实际落地 IP 不符（例如误落香港/受限地区） | **真实出口地区核验**：通过隔离代理请求 `/cdn-cgi/trace`，自动标示真实 `loc`/`colo`，屏蔽受限落地出口 |
 | 同一组切节点导致 Gemini 与 ChatGPT 互相牵连 | **双端完全独立分流**：分别接管 `Google 稳定优选` 与 `ChatGPT 稳定优选`，互不干扰 |
 | Antigravity 更新后在非 TUN 模式下失效 | **内置双层 Antigravity 非 TUN 代理守护**：动态同步 `HKCU\Environment` 系统代理变量 + 弹性 `app.asar` 补丁，升级免疫 |
@@ -87,7 +87,7 @@
 | 配置项 | 默认值 | 作用说明 |
 | :--- | :--- | :--- |
 | `filter_mode` | `"auto"` | `"auto"` 优先筛家宽/ISP 节点（至少 2 个时生效），否则自动接纳所有非受限海外节点；也可强制设为 `"residential"` 或 `"all"` |
-| `default_region_lock` | `"TW_US"` | 默认 **台湾优先 → 美国静态 → 美国备用** 梯级故障转移，亦可选 `US_TW`、`TW`、`US`、`JP`、`SG`、`CA`、`ALL` |
+| `default_region_locks` | `Gemini: TW_US`<br>`ChatGPT: US_TW` | 分服务默认梯级：**Gemini** 默认 `台湾优先→美静→美备`，**ChatGPT** 默认 `美静优先→美备→台兜底`；亦可选 `TW`、`US`、`JP`、`SG`、`CA`、`ALL` |
 | `primary_node` | `""` | 可选填你自己订阅中最想优先使用的单个静态/主用节点全名（留空则完全按地区与实测得分自动选择） |
 | `primary_pattern` | 通用正则 | 识别主用静态/ISP 节点的关键词正则（默认 `static\|静态\|家宽\|isp\|residential\|att\|at&t`） |
 | `backup_pattern` | 通用正则 | 识别备用线路的关键词正则（默认 `backup\|备用\|los angeles\|san jose\|seattle`） |

@@ -56,7 +56,8 @@ _DEFAULT_PROFILE_CONFIG = {
     "primary_node": "",
     "primary_pattern": r"static|静态|住宅|家宽|isp|at&t",
     "backup_pattern": r"backup|备用|los\s*angeles|洛杉矶|san\s*jose|圣何塞|seattle|西雅图",
-    "default_region_lock": "TW_US",
+    "default_region_lock": "",
+    "default_region_locks": {"gemini": "TW_US", "chatgpt": "US_TW"},
     "clash_config_path": "",
     "mihomo_path": "",
 }
@@ -121,8 +122,14 @@ US_BACKUP_PATTERN = re.compile(
 )
 
 
-def default_region_lock():
-    val = str(_PROFILE_CFG.get("default_region_lock") or "TW_US").strip().upper()
+def default_region_lock(service_key="gemini"):
+    locks = _PROFILE_CFG.get("default_region_locks")
+    if isinstance(locks, dict) and service_key in locks:
+        val = str(locks[service_key] or "").strip().upper()
+    else:
+        val = str(_PROFILE_CFG.get("default_region_lock") or "").strip().upper()
+    if not val:
+        val = "US_TW" if service_key == "chatgpt" else "TW_US"
     return val if val in ("TW_US", "US_TW", "TW", "US", "JP", "SG", "CA", "GB", "ALL") else "TW_US"
 
 
@@ -818,7 +825,13 @@ class Ranking:
         current_metrics = self.metric(current)
         current_tier = node_priority_tier(current, region_lock)
 
-        if self.active_failures >= FAILOVER_THRESHOLD or current_metrics.failures >= FAILOVER_THRESHOLD:
+        consecutive_fail = self.active_failures >= FAILOVER_THRESHOLD or current_metrics.failures >= FAILOVER_THRESHOLD
+        brownout_fail = (
+            current_metrics.samples >= 3
+            and current_metrics.success < 0.65
+            and (self.active_failures >= 1 or current_metrics.failures >= 1)
+        )
+        if consecutive_fail or brownout_fail:
             others = [c for c in candidates if c[0] != current]
             if not tiered:
                 others = self._same_region_first(others, node_region(current))
@@ -826,31 +839,83 @@ class Ranking:
                 target_node = others[0][0]
                 target_tier = node_priority_tier(target_node, region_lock)
                 fails = max(self.active_failures, current_metrics.failures)
+                pct = round(current_metrics.success * 100)
                 if region_lock == "TW_US":
                     if current_tier == 0 and target_tier == 0:
-                        return target_node, f"当前台湾节点连续 {fails} 次失败，切换至另一台湾家宽", "failover"
+                        msg = (
+                            f"当前台湾节点连续 {fails} 次失败，切换至另一台湾家宽"
+                            if consecutive_fail
+                            else f"当前台湾节点丢包不稳定（成功率 {pct}%），切换至另一台湾家宽"
+                        )
+                        return target_node, msg, "failover"
                     if current_tier == 0 and target_tier == 1:
-                        return target_node, f"台湾节点均不可用（连续 {fails} 次），兜底切换至美国静态家宽", "failover"
+                        msg = (
+                            f"台湾节点均不可用（连续 {fails} 次），兜底切换至美国静态家宽"
+                            if consecutive_fail
+                            else f"台湾节点丢包不稳定（成功率 {pct}%），兜底切换至美国静态家宽"
+                        )
+                        return target_node, msg, "failover"
                     if current_tier in (0, 1) and target_tier == 2:
-                        return target_node, f"台湾与美国静态均不可用（连续 {fails} 次），兜底切换至美国备用家宽", "failover"
+                        msg = (
+                            f"台湾与美国静态均不可用（连续 {fails} 次），兜底切换至美国备用家宽"
+                            if consecutive_fail
+                            else f"台湾与美国静态丢包不稳定（成功率 {pct}%），兜底切换至美国备用家宽"
+                        )
+                        return target_node, msg, "failover"
                     if target_tier == 0:
-                        return target_node, f"当前节点连续 {fails} 次失败，切回台湾家宽", "failover"
+                        msg = (
+                            f"当前节点连续 {fails} 次失败，切回台湾家宽"
+                            if consecutive_fail
+                            else f"当前节点丢包不稳定（成功率 {pct}%），切回台湾家宽"
+                        )
+                        return target_node, msg, "failover"
                     if current_tier in (1, 2) and target_tier in (1, 2):
-                        return target_node, f"当前美国节点连续 {fails} 次失败，切换至另一美国节点", "failover"
+                        msg = (
+                            f"当前美国节点连续 {fails} 次失败，切换至另一美国节点"
+                            if consecutive_fail
+                            else f"当前美国节点丢包不稳定（成功率 {pct}%），切换至另一美国节点"
+                        )
+                        return target_node, msg, "failover"
                 elif region_lock == "US_TW":
                     if current_tier in (0, 1) and target_tier == 2:
-                        return target_node, f"美国静态家宽失效（连续 {fails} 次），切换至美国备用家宽", "failover"
+                        msg = (
+                            f"美国静态家宽失效（连续 {fails} 次），切换至美国备用家宽"
+                            if consecutive_fail
+                            else f"美国静态家宽丢包不稳定（成功率 {pct}%），切换至美国备用家宽"
+                        )
+                        return target_node, msg, "failover"
                     if current_tier in (0, 1, 2) and target_tier == 3:
-                        return target_node, f"美国节点均不可用（连续 {fails} 次），兜底切换至台湾家宽", "failover"
+                        msg = (
+                            f"美国节点均不可用（连续 {fails} 次），兜底切换至台湾家宽"
+                            if consecutive_fail
+                            else f"美国节点丢包不稳定（成功率 {pct}%），兜底切换至台湾家宽"
+                        )
+                        return target_node, msg, "failover"
                     if target_tier in (0, 1):
-                        return target_node, f"当前节点连续 {fails} 次失败，切回美国静态家宽", "failover"
+                        msg = (
+                            f"当前节点连续 {fails} 次失败，切回美国静态家宽"
+                            if consecutive_fail
+                            else f"当前节点丢包不稳定（成功率 {pct}%），切回美国静态家宽"
+                        )
+                        return target_node, msg, "failover"
                     if current_tier == 2 and target_tier == 2:
-                        return target_node, f"当前美国备用连续 {fails} 次失败，切换至另一美国备用", "failover"
+                        msg = (
+                            f"当前美国备用连续 {fails} 次失败，切换至另一美国备用"
+                            if consecutive_fail
+                            else f"当前美国备用丢包不稳定（成功率 {pct}%），切换至另一美国备用"
+                        )
+                        return target_node, msg, "failover"
                     if current_tier == 3 and target_tier == 3:
-                        return target_node, f"当前台湾节点连续 {fails} 次失败，同区故障转移", "failover"
+                        msg = (
+                            f"当前台湾节点连续 {fails} 次失败，同区故障转移"
+                            if consecutive_fail
+                            else f"当前台湾节点丢包不稳定（成功率 {pct}%），同区故障转移"
+                        )
+                        return target_node, msg, "failover"
                 same_reg = node_region(target_node) == node_region(current)
                 scope = "同区故障转移" if same_reg else "跨区故障转移"
-                return target_node, f"连续 {fails} 次实流失败，{scope}", "failover"
+                msg = f"连续 {fails} 次实流失败，{scope}" if consecutive_fail else f"当前节点丢包不稳定（成功率 {pct}%），{scope}"
+                return target_node, msg, "failover"
             return current, "", ""
 
         # Tiered safe auto-recovery
@@ -938,59 +1003,76 @@ def probe_egress_trace(api, node, timeout=7.0):
             connection.close()
 
 
-def payload_delay(api, node, kind, timeout=9.0, attempts=2):
+def payload_delay(api, node, kind, timeout=None, attempts=None):
     if not kind or not api.probe_port:
         return None
+    if kind not in ("antigravity_post", "codex_ws"):
+        return None
+    eff_attempts = (3 if kind == "codex_ws" else 2) if attempts is None else attempts
+    if eff_attempts < 1:
+        return None
+    eff_timeout = (7.0 if kind == "codex_ws" else 8.0) if timeout is None else timeout
+
+    def _one_probe():
+        started = time.monotonic()
+        connection = http.client.HTTPSConnection(
+            "127.0.0.1", api.probe_port, timeout=eff_timeout, context=PROBE_SSL_CONTEXT
+        )
+        try:
+            if kind == "antigravity_post":
+                connection.set_tunnel("daily-cloudcode-pa.googleapis.com", 443)
+                connection.request(
+                    "POST",
+                    "/v1internal:streamGenerateContent?alt=sse",
+                    body=AG_POST_PAYLOAD,
+                    headers={
+                        "Host": "daily-cloudcode-pa.googleapis.com",
+                        "Content-Type": "application/json",
+                        "Connection": "close",
+                    },
+                )
+                expected_statuses = (400, 401, 403)
+            else:
+                connection.set_tunnel("chatgpt.com", 443)
+                connection.request(
+                    "GET",
+                    "/backend-api/codex/responses",
+                    headers={
+                        "Host": "chatgpt.com",
+                        "Upgrade": "websocket",
+                        "Connection": "Upgrade",
+                        "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==",
+                        "Sec-WebSocket-Version": "13",
+                    },
+                )
+                expected_statuses = (101, 400, 401, 405, 426)
+            response = connection.getresponse()
+            response.read(256)
+            if response.status in expected_statuses:
+                return max(1, round((time.monotonic() - started) * 1000))
+        except Exception:
+            return None
+        finally:
+            try:
+                connection.close()
+            except Exception:
+                pass
+        return None
+
     with api.probe_lock:
         try:
             api.select(node, PROBE_GROUP)
         except Exception:
             return None
-        delays = []
-        for _ in range(attempts):
-            started = time.monotonic()
-            connection = http.client.HTTPSConnection(
-                "127.0.0.1", api.probe_port, timeout=timeout, context=PROBE_SSL_CONTEXT
-            )
-            try:
-                if kind == "antigravity_post":
-                    connection.set_tunnel("daily-cloudcode-pa.googleapis.com", 443)
-                    connection.request(
-                        "POST",
-                        "/v1internal:streamGenerateContent?alt=sse",
-                        body=AG_POST_PAYLOAD,
-                        headers={
-                            "Host": "daily-cloudcode-pa.googleapis.com",
-                            "Content-Type": "application/json",
-                            "Connection": "close",
-                        },
-                    )
-                    expected_statuses = (400, 401, 403)
-                elif kind == "codex_ws":
-                    connection.set_tunnel("chatgpt.com", 443)
-                    connection.request(
-                        "GET",
-                        "/backend-api/codex/responses",
-                        headers={
-                            "Host": "chatgpt.com",
-                            "Upgrade": "websocket",
-                            "Connection": "Upgrade",
-                            "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==",
-                            "Sec-WebSocket-Version": "13",
-                        },
-                    )
-                    expected_statuses = (101, 400, 401, 405, 426)
-                else:
-                    return None
-                response = connection.getresponse()
-                response.read(256)
-                if response.status in expected_statuses:
-                    delays.append(max(1, round((time.monotonic() - started) * 1000)))
-            except Exception:
-                pass
-            finally:
-                connection.close()
-        return round(statistics.mean(delays)) if delays else None
+        if kind == "codex_ws" and eff_attempts > 1:
+            with ThreadPoolExecutor(max_workers=eff_attempts) as pool:
+                raw = list(pool.map(lambda _: _one_probe(), range(eff_attempts)))
+        else:
+            raw = [_one_probe() for _ in range(eff_attempts)]
+        delays = [d for d in raw if d is not None]
+        if len(delays) < eff_attempts:
+            return None
+        return round(statistics.mean(delays))
 
 
 def scan(api, names, cancelled, progress, service=GEMINI, check_egress=True):
@@ -1039,7 +1121,7 @@ def scan(api, names, cancelled, progress, service=GEMINI, check_egress=True):
                         results[node] = None
                         continue
                     blocked_map[node] = ""
-            attempts = 2 if len(names) > 1 else 1
+            attempts = None if len(names) > 1 else (2 if service.payload_probe == "codex_ws" else 1)
             real_delay = payload_delay(api, node, service.payload_probe, attempts=attempts)
             if real_delay is None:
                 results[node] = None
@@ -1145,6 +1227,7 @@ _ENV_SUBKEY = "Environment"
 _MANAGED_NO_PROXY = "localhost,127.0.0.1,::1,[::1],10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,*.local"
 _MANAGED_ENV_MARKER = "ANTIGRAVITY_MANAGED_PROXY"
 _LOOPBACK_PROXY_RE = re.compile(r"^((?:127\.0\.0\.1|localhost|\[::1\])):([0-9]+)$", re.IGNORECASE)
+_LOOPBACK_URL_RE = re.compile(r"^https?://(?:127\.0\.0\.1|localhost|\[::1\]):[0-9]+/?$", re.IGNORECASE)
 _ENV_SYNC_UNSET = object()
 _LAST_SYNCED_PROXY_DESIRED = _ENV_SYNC_UNSET
 _ENV_SYNC_LOGGED_CUSTOM = False
@@ -1242,7 +1325,11 @@ def sync_windows_proxy_env():
             cur_managed = _read_reg_str(env_key, _MANAGED_ENV_MARKER)
 
             if desired_origin:
-                if (cur_http or cur_https) and not cur_managed:
+                has_custom_non_loopback = (
+                    (cur_http and not _LOOPBACK_URL_RE.match(cur_http))
+                    or (cur_https and not _LOOPBACK_URL_RE.match(cur_https))
+                )
+                if has_custom_non_loopback and not cur_managed:
                     if not _ENV_SYNC_LOGGED_CUSTOM:
                         _log_guard("Skipped User env proxy sync (custom user proxy already configured).")
                         _ENV_SYNC_LOGGED_CUSTOM = True

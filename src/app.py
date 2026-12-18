@@ -79,7 +79,7 @@ class ServiceController:
         self.tun_enabled = False
 
         self.policy = prefs.get("policy", "failover")          # "failover" | "smart"
-        self.region_lock = prefs.get("region_lock", engine.default_region_lock())
+        self.region_lock = prefs.get("region_lock", engine.default_region_lock(self.service.key))
         self.exclude_cf = bool(prefs.get("exclude_cf", False))
         self.pinned = prefs.get("pinned") or None
 
@@ -289,6 +289,7 @@ class ServiceController:
                 self.scan_message = f"活跃守护正常  ·  实流 {delay} ms（{time.strftime('%H:%M:%S')}）"
             else:
                 self.rank.active_failures += 1
+                self.rank.samples[self.current].append(None)
                 self.scan_message = f"活跃检查异常  ·  连续 {self.rank.active_failures}/{engine.FAILOVER_THRESHOLD} 次未通过"
         self.next_active = now + (8 if self.rank.active_failures else engine.ACTIVE_INTERVAL)
         if self.enabled and self.ready and self.names:

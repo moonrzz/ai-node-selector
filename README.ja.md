@@ -60,7 +60,7 @@
 
 ## 主な特徴
 
-- **二段階実ペイロード検証**：Mihomo 隔離コア（`tcp-concurrent: true` 有効）による第 1 段階テストに加え、第 2 段階では Antigravity 向け **16 KB POST**、Codex 向け **WebSocket Upgrade**、および `/cdn-cgi/trace` による実出口国コード検証を実施します。
+- **二段階実ペイロード検証**：Mihomo 隔離コア（`tcp-concurrent: true` 有効）による第 1 段階テストに加え、第 2 段階では Antigravity 向け **16 KB POST**、Codex 向け **3 並列 WebSocket Upgrade 厳格検証**、および `/cdn-cgi/trace` による実出口国コード検証を実施します（`Gemini` は `TW_US`、`ChatGPT` は `US_TW` がデフォルト）。
 - **スティッキー・アンチリスク制御**：正常時は IP を切り替えず、連続失敗時のみ同地域→フォールバック地域の順で切替。復帰時は **10 分間のクールダウン** でチャタリングを防止し、ノード固定（Pin）にも対応します。
 - **完全独立ルーティング**：`Google 稳定优选` と `ChatGPT 稳定优选` を個別に制御・検証します。
 - **二層式 Antigravity 非 TUN ガード同梱**：クライアント更新でプロキシ設定が無視される問題に対し、`HKCU\Environment` 動的同期と柔軟なアンカー方式の `app.asar` パッチで恒久対策します。

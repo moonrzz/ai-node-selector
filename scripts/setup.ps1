@@ -17,7 +17,7 @@ param(
     [switch]$CreateShortcut,
     [ValidateSet("auto", "residential", "all")]
     [string]$FilterMode = "auto",
-    [string]$RegionLock = "TW_US",
+    [string]$RegionLock = "",
     [string]$PrimaryNode = "",
     [switch]$ForceConfig
 )
@@ -55,7 +55,7 @@ New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 if (-not (Test-Path $profileCfgPath) -or $ForceConfig) {
     $example = Get-Content -Raw -Encoding UTF8 (Join-Path $repoRoot "profile_config.example.json") | ConvertFrom-Json
     $example.filter_mode = $FilterMode
-    $example.default_region_lock = if ($RegionLock) { $RegionLock } else { $inspect.recommended_region_lock }
+    if ($RegionLock) { $example.default_region_lock = $RegionLock }
     if ($PrimaryNode) { $example.primary_node = $PrimaryNode }
     $example | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $profileCfgPath -Encoding UTF8
     Write-Host "Wrote profile config: $profileCfgPath"

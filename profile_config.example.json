@@ -3,7 +3,11 @@
   "primary_node": "",
   "primary_pattern": "static|静态|家宽|isp|residential|att|at&t",
   "backup_pattern": "backup|备用|los\\s*angeles|洛杉矶|san\\s*jose|圣何塞|seattle|西雅图",
-  "default_region_lock": "TW_US",
+  "default_region_lock": "",
+  "default_region_locks": {
+    "gemini": "TW_US",
+    "chatgpt": "US_TW"
+  },
   "clash_config_path": "",
   "mihomo_path": ""
 }

@@ -65,7 +65,7 @@ Simple ICMP or HTTP `204` pings pass nodes that still cause **`Reconnecting...` 
 | Problem in Standard Selectors | How **AI Node Selector** Solves It |
 | :--- | :--- |
 | Blind HTTP 204 / URL-Test switches IP whenever latency fluctuates slightly | **Sticky Anti-Risk-Control Engine**: never switches a healthy active node (`failover` mode); enforces a 10-minute cooldown before auto-recovery |
-| Probes only tiny packets that miss WAF blocks or mid-stream TLS resets | **Two-Stage Real Payload Probe**: Stage 1 parallel Mihomo check (`tcp-concurrent: true`), Stage 2 sends a **16 KB POST** (Antigravity) & **WebSocket Upgrade** (Codex) + `/cdn-cgi/trace` geo check |
+| Probes only tiny packets that miss WAF blocks or mid-stream TLS resets | **Two-Stage Real Payload Probe**: Stage 1 parallel Mihomo check (`tcp-concurrent: true`), Stage 2 sends a **16 KB POST** (Antigravity) & **concurrent 3-way WebSocket Upgrade** (Codex, requiring 100% pass + brownout failover) + `/cdn-cgi/trace` geo check |
 | HK / Macau / Mainland / RU exits trigger instant account blocks | **Hard Egress Geo Fence**: parses actual `/cdn-cgi/trace` `loc` codes and drops masked/relayed restricted exits automatically |
 | Single global node pool couples Google & OpenAI traffic | **Independent Routing Groups**: manages `Google 稳定优选` and `ChatGPT 稳定优选` side-by-side without blocking each other |
 | Requires Clash TUN mode whenever Antigravity updates on Windows | **Bundled Dual-Layer Non-TUN Guard**: keeps Windows `HKCU\Environment` proxy vars synchronized and applies an anchor-resilient `app.asar` patch |
@@ -87,7 +87,7 @@ Different users have different proxy subscriptions. **AI Node Selector** never e
 | Setting | Default | Behavior |
 | :--- | :--- | :--- |
 | `filter_mode` | `"auto"` | Picks residential/ISP nodes when `>= 2` exist; otherwise automatically includes **all non-HK/CN/MO/RU overseas nodes** (`"residential"` / `"all"` also supported) |
-| `default_region_lock` | `"TW_US"` | Tiered sticky order: **Taiwan → US Static/Primary → US Backup**, plus `US_TW`, `TW`, `US`, `JP`, `SG`, `CA`, `ALL` |
+| `default_region_locks` | `Gemini: TW_US`<br>`ChatGPT: US_TW` | Per-service tiered sticky defaults (**Gemini**: Taiwan → US Static → US Backup; **ChatGPT**: US Static → US Backup → Taiwan Fallback); supports `TW`, `US`, `JP`, `SG`, `CA`, `ALL` |
 | `primary_node` | `""` | Optional exact node name from *your* subscription to prioritize first (configured automatically or manually without touching source code) |
 | `primary_pattern` | Generic ISP regex | Regex matching preferred static/ISP lines (`static\|静态\|家宽\|isp\|residential\|att\|at&t`) |
 | `backup_pattern` | Generic US backup regex | Regex prioritizing reliable secondary US cities (`backup\|备用\|los angeles\|san jose\|seattle`) |

@@ -25,6 +25,7 @@ const PS_EXE = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'W
 const INET_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings';
 const ENV_KEY = 'HKCU\\Environment';
 const MANAGED_NO_PROXY = 'localhost,127.0.0.1,::1,[::1],10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,*.local';
+const LOOPBACK_URL_RE = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):[0-9]+\/?$/i;
 
 function log(msg) {
   try {
@@ -196,7 +197,10 @@ async function syncWindowsProxyEnv() {
     const curManaged = envMap.get('ANTIGRAVITY_MANAGED_PROXY') || '';
 
     if (desiredOrigin) {
-      if ((curHttp || curHttps) && !curManaged) {
+      const hasCustomNonLoopback =
+        (curHttp && !LOOPBACK_URL_RE.test(curHttp)) ||
+        (curHttps && !LOOPBACK_URL_RE.test(curHttps));
+      if (hasCustomNonLoopback && !curManaged) {
         if (lastEnvLogState !== 'custom') {
           log('skipped User env proxy sync (custom user proxy already configured)');
           lastEnvLogState = 'custom';
